@@ -127,6 +127,7 @@ sandbox; use them on trusted projects and approved briefs.
 | `scripts/build-skill-bundles.py` | one uploadable zip per skill |
 | `scripts/run-proof.py` | runs a plan's Proof table |
 | `scripts/audit-skills.py`, `scripts/eval-descriptions.py` | skill shape and description reports |
+| `scripts/sync-wiki.py` | publishes README and docs to the GitHub wiki; pages are generated, with relative links rewritten to GitHub URLs |
 
 Installed skill paths: `~/.agents/skills` (OpenCode, Codex). Pi discovers the
 same library; the standalone launcher supplies the packaged copy explicitly.

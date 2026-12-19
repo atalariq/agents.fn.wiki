@@ -129,6 +129,7 @@ docs/                             workflow documentation
 just test          # configuration and skill checks
 just ci            # skills, bundles, flake, format, public guard
 just doctor        # installed workflow state
+just wiki          # publish README and docs to the GitHub wiki
 ```
 
 ## Acknowledgements
