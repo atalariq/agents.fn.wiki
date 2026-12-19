@@ -77,23 +77,27 @@ collection owner.
 | Need | Use | Notes |
 | --- | --- | --- |
 | Automatic model routing | `/model router/auto` (default) or explicit `/model router/openai` | `auto` is the 1M opencode-go lane on `deepseek-v4.1-flash` for every phase (thinking low, high, high, max, max); `openai` defaults to `gpt-6.1-terra` at medium/high (all 272K); config in `config/pi/extensions/model-router/config.json`. |
-| Default session model | `router/auto` | Virtual default; `/btw` loads no extensions, so use `/btw:model` or select a physical model if it fails. |
-| Side question without polluting the session | `/btw` | Tool-capable sub-session overlay. While streaming, first Esc aborts, second dismisses. |
-| Keep working until a condition is verified | `/goal <condition>` (`--cost`, `--time`) | Pairs with tasklist; Escape pauses; goal active forces router `implement`. |
-| Task list across compaction | `/tasks`, `alt+t`, `todo` tool | Cleared after two untouched prompts; stays while a goal is set. |
+| Default session model | `router/auto` | Virtual default; selecting a physical model switches away from the router. |
+| Keep working until a condition is verified | `/goal [--cost N] [--time 8h] [--turns N] <condition>` (`/goal help`) | Local `goal-loop.ts`; pairs with tasklist; limits stop new work; Escape pauses; goal active forces router `implement`. |
+| Task list across compaction | `/tasks`, `alt+t`, `todo` tool | Local `tasklist.ts`; cleared after two untouched prompts; stays while a goal is set. |
 | Talk to another Pi session / hand over | `pi-intercom`: Alt+M, `/intercom`, `/alias`, `intercom` tool, `/handover` | Planner-worker flow: `send` tasks, `ask` clarifications, `reply`; config in `config/pi/intercom/config.json`. |
 | Persistent memory across sessions | `pi-hermes-memory`: `memory_*` tools, `/memory-interview`, `/memory-pin` | Background review every 20 turns/30 tool calls on cheap model; config in `config/pi/hermes-memory-config.json`. |
 | Aven workspace state at session start | `aven-context` local extension | Injects the live `aven prime` tail (`## Local Conventions` onward) when open issues exist; skips child sessions, 5s timeout. |
-| Multi-session names and transcripts | `pi-session-tools`: `set_session_name`, `read_session`, `read_parent_session` | 7 tools; worth it only for multi-session/retro work. |
+| Multi-session names and transcripts | local `session-tools.ts`: `set_session_name`, `read_session`, `read_parent_session` | 7 tools; worth it only for multi-session/retro work. |
 | Delegate work to native roles | `pi-subagents` (`subagent` tool, `/council`, …) | Roles: scout/researcher/implementer/reviewer/tester; limits in `config/pi/extensions/subagent/config.json`. |
 | Web research and evidence | `pi-web-access` (`web_search`, `fetch_content`, `source_check`) | Primary-source checks. |
 | Code navigation and diagnostics | `pi-lens` (LSP, lens tools, formatters) plus CodeGraph via `pi-mcp-adapter` | CodeGraph/Context7 come through MCP. |
-| Guardrails | `pi-warden` (`/warden`, `warden_remember`, `warden_loops`, `warden_recall`) | Blocks destructive commands, masks secrets, detects loops; `bg_run` is not guarded yet so `pi-background` is held out. |
 | Browser verification | `pi-agent-browser-native` | Shared isolated browser profile. |
-| UI | `pi-zentui@0.35.0` (installed) | Modular TUI surfaces; config `~/.pi/agent/zentui.json`, command `/zentui`; themes remain system. |
-| Recap when returning | `pi-away` | `/recap`; one background model call per session of 3+ messages. |
-| Next-prompt suggestion | `pi-next-prompt` | Grey suggestion in the empty input; `Tab`/`→` accepts, `esc` dismisses; one short model guess after replies. |
-| Handoff brief template | `/implement-fresh [slug]` | Writes `docs/handoff/<slug>.md` and stops with the next command. |
+| UI | local `ui.ts` (`pi-open-tui` base) | Header/footer/editor/thinking peek/copy buttons and turn telemetry; compact call/result lines with `ctrl+o` full detail; config `open-tui.json`, command `/open-tui`. |
+| Recap when returning | local `away.ts` | `/recap` on demand; automatic recap is opt-in with `"away": {"auto": true}`. |
+| Next-prompt suggestion | local `next-prompt.ts` | Opt-in via `"nextPrompt": {"enabled": true}`; grey suggestion in the empty input; `Tab`/`→` accepts only a visible ghost; cancelled on shutdown. |
+| Local analytics | local `analytics.ts` | `/analytics`: content-free JSONL metrics for cycles, tools, skills, models, provider reliability; existing history preserved. |
+| Fast file/content search | `@ff-labs/pi-fff` | `override` mode replaces `grep`/`find` and adds `multi_grep`; config `config/pi/pi-fff.json` disables home scanning. |
+| Review loop | `/review-start [focus]`, `/review-plan [focus]` | Local `review-loop/`; repeat review prompts until `No issues found.` or `/review-max`; `/review-fresh` strips prior iterations. |
+| Guard | `/guard` | Local `guard.ts`; masks credentials before the model sees them and advises on destructive shell commands without blocking. |
+| Heads-up | automatic | Local `heads-up.ts`; after tool-heavy tasks shows one overlooked risk; skips while a goal is active. |
+| Slash command map | `docs/pi-loadout.md#slash-commands` | Built-in, local, and external slash commands with use cases. |
+| Handoff brief template | `/implement-fresh [slug]` | Writes the brief to the project's documented private handoff location (here `.local/handoff/<slug>.md`, gitignored) and stops with the next command. |
 
 ## The loop
 

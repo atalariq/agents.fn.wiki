@@ -13,28 +13,28 @@ auth, project trust, and npm caches stay in the profile that owns them.
 | Package | Why it is here |
 | --- | --- |
 | `pi-lens@4.6.0` | LSP, diagnostics, structural rules, formatters, and type checks. |
-| `@narumitw/pi-analytics@0.50.8` | Local content-free metrics: response cycles, tool failures, skills, provider reliability. |
 | `pi-mcp-adapter@7.0.1` | The only MCP client. Shared `.mcp.json` files work with Claude Code; built-in MCP stays disabled. |
 | `pi-web-access@0.48.0` | Web search, source fetching, and evidence collection. |
 | `pi-subagents@0.90.0` | Background delegation and worktree isolation for the native Pi roles. |
 | `pi-agent-browser-native@0.9.65` | Native browser tool with a shared isolated profile instead of the MCP server. |
 | `@opencode/console@0.1.18` | Console integration, inactive until a profile signs in to a workspace. |
-| `pi-away@0.1.5` | One-line recap when returning to a session; one background model call per session of 3+ messages. |
-| `pi-btw@0.10.1` | `/btw` side conversation in an overlay with its own tool-capable sub-session. |
-| `pi-goal-loop@0.2.6` | `/goal` keeps running until a second look confirms the goal; pairs with `pi-tasklist`. |
 | `pi-hermes-memory@0.13.0` | Persistent memory, session search, and secret scanning over built-in `node:sqlite`. |
 | `pi-intercom@0.19.0` | Session-to-session messaging and `/handover` over a local broker; supplies the `contact_supervisor` bridge. |
-| `pi-tasklist@0.2.8` | Task list that survives compaction, shown above the input; reads `pi-goal-loop`'s goal. |
-| `pi-warden@2.21.4` | Runtime guardrails: destructive-command floor, secret masking, loop detection. Offline by default; the judge is opt-in. |
-| `@gotgenes/pi-session-tools@3.0.1` | Session naming and transcript reading across sessions; 7 tools, useful for multi-session work. |
-| `pi-declutter@0.3.0` | One card per response with grouped tool calls, expandable details and copy; compatible with `pi-zentui`. |
-| `pi-next-prompt@0.1.6` | Grey next-prompt suggestion in the empty input (`Tab`/`→` accepts, `esc` dismisses); one short model guess after replies. |
-| `pi-zentui@0.35.0` | Chosen UI: modular TUI surfaces (editor, tool display, footer, thinking) with per-surface toggles. |
+| `@ff-labs/pi-fff@0.12.1` | SIMD fuzzy file and content search; `override` mode replaces `grep`/`find` and adds `multi_grep`; native binding verified on this host. |
 
-`pi-background@0.4.18` is held out until `pi-warden` can inspect `bg_run`:
-Warden's `commandOf` only understands its fixed command tools, so `bg_run` would
-be an unguarded shell path. Re-add it after Warden covers `bg_run` and a test
-proves the same destructive command is blocked through `bash` and `bg_run`.
+Local extensions under `config/pi/extensions/` replace the former packages:
+`ui.ts` (pi-open-tui base with telemetry kept and a compact tool-call renderer),
+`tasklist.ts`, `goal-loop.ts`, `review-loop/`, `session-tools.ts`, `away.ts`,
+`next-prompt.ts`, `analytics.ts`, `heads-up.ts`, and `guard.ts`.
+Tool calls render as one compact call/result summary; edit and write diffs stay
+visible, nested `codemode` calls are summarized, errors are never hidden, and
+`ctrl+o` expands full output. The local guard masks high-confidence credentials
+and advises on destructive shell commands without blocking them. `heads-up`
+adds a second-look widget after tasks that used at least three tools.
+
+`pi-fff.json` enables `override` mode and disables home-directory scanning.
+It is a root config file and must be linked to `~/.pi/agent/pi-fff.json` by the
+private Hjem configuration alongside the other root config files.
 
 ## Roles and limits
 
@@ -98,8 +98,8 @@ Routing per request:
 - After the first successful `edit`/`write` in planning (the next request), the
   continuation switches to `implement` once (one prompt-cache miss). Retries stay pinned to
   the failed dispatch. Other continuations keep the previous physical model and
-  thinking, except that an active `pi-goal-loop` goal or a `pi-intercom`
-  `custom_message` wake switches to `implement`, and an open `pi-tasklist` list
+  thinking, except that an active `goal-loop.ts` goal or a `pi-intercom`
+  `custom_message` wake switches to `implement`, and an open `tasklist.ts` list
   keeps non-planning work in `implement`. `direct` requests follow
   `routes.direct`.
 - Thinking is automatic per candidate. The selected virtual thinking level is
@@ -114,10 +114,7 @@ Routing per request:
   fields fall back to the built-in defaults.
 
 The tracked default is `router/auto` (`defaultProvider: "router"`,
-`defaultModel: "auto"`). `pi-btw` creates its own child session with the
-parent's selected model and loads no extensions, so the virtual router is not
-registered there; use `/btw:model` (or select a physical model) if `/btw` fails
-with the virtual default. Profiles remain selectable per session with
+`defaultModel: "auto"`). Profiles remain selectable per session with
 `/model router/auto` (or `/model router/openai`).
 
 ## Tools, context, and caching
@@ -158,14 +155,15 @@ until a profile deliberately signs in to a workspace.
 
 ## Extension playbooks
 
-- **`pi-goal-loop`** — `/goal all tests pass`, then Pi stops only when a check
+- **`goal-loop.ts`** — `/goal all tests pass`, then Pi stops only when a check
   of the conversation verifies the condition; `/goal` shows it, `/goal clear`
-  drops it. Limits: `/goal --cost 10 --time 8h <condition>`; pause with Escape
-  or three tool-less turns. The check runs on the current model at the current
+  drops it. Limits: `/goal --cost 10 --time 8h [--turns 20] <condition>`; pause
+  with Escape or three tool-less turns; `/goal help` prints examples. Limits
+  stop new work and are rechecked before every continuation. The check runs on the current model at the current
   thinking level to reuse the prompt cache (with `router/auto` selected it
   routes as a `direct` request → quick tier). Optional settings:
   `"goal": { "checkModel": "provider/model", "maxTurns": 12 }`. See
-  `pi-tasklist` for plan items; with the router, an active goal keeps
+  `tasklist.ts` for plan items; with the router, an active goal keeps
   continuations in `implement`.
 - **`pi-intercom`** — Alt+M or `/intercom` lists sessions; `/alias planner`
   names this session; the agent uses `intercom({action:"list|send|ask|reply"})`
@@ -177,7 +175,7 @@ until a profile deliberately signs in to a workspace.
   for planner-worker delegation, `"replies"` only if peers should wake you
   solely for asks. The tool is prompt-visible (`toolExposure: "direct"`);
   `"deferred"` moves it behind codemode to save prompt space.
-- **`@gotgenes/pi-session-tools`** — seven tools for multi-session work:
+- **`session-tools.ts`** (local) — seven tools for multi-session work:
   `set_session_name` (use `#N Stage — title` so the session selector shows the
   stage), `get_session_name`, `read_session` (page backward with `offset` and
   `limit`, use `elide_user_text: true` to shrink old turns),
@@ -197,27 +195,50 @@ until a profile deliberately signs in to a workspace.
   `/memory-sync-markdown`, `/memory-pin`. Memory tools: `memory_add`,
   `memory_search`, `memory_replace`, `memory_remove`, `skill_manage`.
 
-Both config files above need explicit Hjem links in the private dotfiles
-(`~/.pi/agent/hermes-memory-config.json`, `~/.pi/agent/intercom/config.json`)
-to take effect on the ThinkPad.
+Root config files above need explicit Hjem links in the private dotfiles
+(`~/.pi/agent/hermes-memory-config.json`, `~/.pi/agent/intercom/config.json`,
+`~/.pi/agent/pi-fff.json`). Local extension configs under
+`~/.pi/agent/extensions/` are linked as a directory.
+
+- **`review-loop/`** — `/review-start [focus]`, `/review-plan [focus]`,
+  `/review-status`, `/review-exit`, `/review-max <n>`, `/review-auto
+  [on|off|focus]`, `/review-fresh [on|off]`. After each reply it sends the next
+  review prompt until `No issues found.` or the iteration cap; use fresh context
+  for independent passes. Prompt templates `/double-check` and
+  `/double-check-plan` are one-shot entry points.
+- **`guard.ts`** — local lightweight guard. Masks high-confidence credentials in
+  model-visible text and tool output, and appends a warning to destructive bash
+  commands via `tool_call`/`tool_result`; it never blocks. Settings under
+  `"guard": { "enabled": true, "maskCredentials": true, "adviseDestructive": true }`.
+  `/guard` shows its status.
+- **`heads-up.ts`** — after a task with at least three tool results, asks the
+  current model for one overlooked risk and shows a `✦ heads-up` widget; set
+  `"headsUp": { "send": true }` to send the note back to Pi as a user message.
+  It skips when a goal is active.
+
 
 ## Display
 
-Pi uses the installed `pi-zentui@0.35.0` as the chosen UI (the other candidates
-were tried and skipped; the maintainer will not build an own UI now).
-`pi-declutter@0.3.0` attends to the transcript: one card per response with
-grouped tool calls and expandable detail, compatible with `pi-zentui` including
-its Thinking renderer. Custom theme files are dropped; `settings.json` uses Pi's
-system light/dark themes. Starline and Tidy are removed from the active package
-list, and `config/pi/starline.json` is no longer linked by Hjem.
+Pi uses the local `ui.ts` extension, adapted from `pi-open-tui` (MIT) with turn
+telemetry kept (TPS, TTFT, stalls, tokens, cost rate), header, footer, framed
+editor, thinking peek, and copy buttons. Built-in tools use a compact
+pi-tidy/pi-polish-style summary: one line per call/result, colored edit/write
+diffs, visible errors and codemode nested-call summaries, and `ctrl+o` for full
+output. Structured extension tools keep their native renderers.
+`open-tui.json` and `/open-tui` configure the shell. `grep`/`find`/`multi_grep`
+come from `@ff-labs/pi-fff` in `override` mode. `config/pi/pi-fff.json`
+disables home-directory scanning. `guard.ts` masks credentials before the model
+sees them and appends non-blocking advice for destructive shell commands;
+`heads-up.ts` adds an optional second-look note after tool-heavy tasks.
 
 ## Evaluated, not adopted
 
 Sweep decisions (rejected runners-up skipped on the maintainer's call):
 
-- UI: `pi-zentui@0.35.0` chosen after trying the other candidates and installed
-  as the active UI; own dependency-free UI cancelled.
-- Web and subagents keep `pi-web-access` and `pi-subagents`.
+- UI: local `ui.ts` extension; external `pi-zentui`/`pi-declutter` removed.
+- Web and subagents keep `pi-web-access` and `pi-subagents`; `pi-web-search`
+  rejected because it lacks fetch/source tools and needs provider-native model
+  search. `pi-blackhole` rejected as an experimental compaction/memory overlap.
 - The model router is the local `model-router.ts` extension, not a package.
 - Awesome-list picks (`@plannotator/pi-extension`,
   `@juicesharp/rpiv-ask-user-question`, `pi-sandbox`, `pi-context-view`, …)
@@ -227,9 +248,69 @@ Sweep decisions (rejected runners-up skipped on the maintainer's call):
 
 Freeflow, `@bopstack/pi-codegraph`, `pi-rtk-optimizer`,
 `pi-progress`, `pi-inline`, `pi-caffeinate`, `speak-like-you-eat`,
-`pi-starship`, `pi-starline`, `pi-tidy`, Tirith, and the external
-Codex/OpenCode worker definitions are removed from the active configuration.
-Pi Pocket remains a separate guest app, not a Pi package.
+`pi-starship`, `pi-starline`, `pi-tidy`, Tirith, `pi-warden`, `pi-btw`,
+`pi-away`, `pi-goal-loop`, `pi-next-prompt`, `pi-tasklist`, `pi-declutter`,
+`pi-zentui`, `@gotgenes/pi-session-tools`, `@narumitw/pi-analytics`, and the
+external Codex/OpenCode worker definitions are removed from the active
+configuration. Pi Pocket remains a separate guest app, not a Pi package.
+
+## Slash commands
+
+Type `/` in Pi's editor to search the commands loaded in the current session.
+This is the quick map; `docs/reference.md` lists skills and the installed
+packages. Commands marked TUI need the interactive terminal.
+
+### Built-in Pi
+
+| Command | Use / best practice |
+| --- | --- |
+| `/settings` | Open Pi settings. Use `/reload` after changing discovered resources. |
+| `/model [provider/model]` | Select a model. Prefer `router/auto` or `router/openai`; avoid repeated mid-session physical model switches on a large cached session. |
+| `/thinking [level]` | Set the reasoning ceiling. `router/auto` uses each routed candidate's level. |
+| `/scoped-models` | Choose models available to Ctrl+P cycling. Keep only models you actually switch between. |
+| `/login [provider]`, `/logout` | Manage provider auth. Never paste tokens into the repository. |
+| `/llama` | Manage configured local llama.cpp models. |
+| `/new`, `/resume`, `/import <path>` | Start, resume, or import a session; `/new` for a clean phase is often cheaper than switching models on a huge context. |
+| `/name [name]` | Name the session; `/session` shows current session stats; `/copy` copies the last assistant reply. |
+| `/tree`, `/fork`, `/clone` | Navigate/fork the session tree. Use `/fork` before exploring an alternative branch. |
+| `/compact [instructions]` | Compact now, optionally with focus instructions. Prefer before switching models or after a plan is settled. |
+| `/export [path]`, `/share`, `/bug [description]` | Export/share a session or prepare a bug report. Review secrets/paths first; `/share` publishes a viewer link. |
+| `/trust` | Save a project trust decision; only trust repositories you have reviewed. |
+| `/mcp` | Manage MCP servers and exposure; `/mcp-auth` from the adapter handles OAuth. |
+| `/reload`, `/hotkeys`, `/changelog`, `/quit` | Reload resources, show shortcuts, read changes, or quit. |
+
+### Local extensions
+
+| Command | Use / best practice |
+| --- | --- |
+| `/open-tui` (TUI) | Open local UI settings (header, footer, icons, thinking peek, telemetry, copy buttons). Settings apply live. |
+| `/tasks` or `alt+t` (TUI) | Show the task-list card and goal. Use `todo` for work with 3+ steps; the list survives compaction and clears after two untouched prompts unless a goal is active. |
+| `/goal [--cost 10] [--time 8h] [--turns 20] <condition>` | Start an autonomous verify loop with an observable finish condition, e.g. `just test` exits 0 and only intended files changed. Set after giving the task/plan; `/goal help` lists examples; `/goal clear` stops; Escape pauses. |
+| `/recap` | Write a recap now. Automatic idle recap is opt-in with `"away": { "auto": true }`. |
+| `/analytics` (TUI only) | Open local content-free analytics (Overview, Skills, Tools, Reliability, Responses, Data). `1–4` switch range, `←/→` switch range, `Tab` view, `c` clear on Data only when storage is ready. |
+| `/guard` | Show local guard status (credential masking, destructive-command advice). Guard never blocks; advise settings live under `"guard"`. |
+| `/review-start [focus]` | Start the review loop after implementation; add focus text such as `"check error handling and tests"`. It repeats until `No issues found.` or `/review-max`. |
+| `/review-plan [focus]` | Review/fix a plan or spec document with fresh eyes; it does not edit code. |
+| `/review-status`, `/review-exit`, `/review-max <n>` | Inspect, stop early, or cap the review loop (default 7). |
+| `/review-fresh [on|off]` | Strip prior review iterations from context so each pass is independent. |
+| `/review-auto [on|off|<focus>]` | Enable/disable phrase-triggered starts; off by default. Keep off unless you type `implement the plan`-style triggers intentionally. |
+| `/double-check`, `/double-check-plan` | Prompt templates from the review loop: one-shot implementation review or plan/spec review. Pair with `/review-auto on` when you want the phrase to start a loop. |
+| `/skills [hide <names> | show <names> | reset]` | Insert a skill, or hide/show skills in this session's prompt. Use `hide` when the skill index crowds context. |
+| `/implement-fresh [slug]` | Write a local handoff brief to `.local/handoff/<slug>.md` and print the next command for a fresh session. |
+| `/skill:<name> [args]` | Invoke a library skill. Manual-only: `/skill:ship`, `/skill:retro`, `/skill:card-approve`; `/skill:grilling`, `/skill:writing-plans`, `/skill:verify`, `/skill:review-diff` are common loop companions. |
+
+### Extension commands
+
+| Source | Commands / purpose / best practice |
+| --- | --- |
+| `pi-lens` | `/lens-health`, `/lens-toggle`, `/lens-tools`, `/lens-map`, `/lens-tdi`, `/lens-perf`, `/lens-context-toggle`, `/lens-widget-toggle`, `/lens-allow-edit`. Start with `/lens-health` if diagnostics are missing; inspect `/lens-tools` before changing tool availability. |
+| `pi-subagents` | `/subagents`, `/run`, `/prompt-workflow`, `/subagents-guide`, `/subagents-doctor`, `/subagents-models`, `/subagents-profiles`, `/subagents-fleet`, `/subagents-watchdog`, `/subagents-steer <id> <message>`, `/subagents-stop <id>`, `/subagents-detach`, `/subagents-inspect-rpc`, `/subagents-generate-profiles`, `/subagents-load-profile`, `/subagents-check-profile`, `/subagents-refine`, `/subagents-refresh-provider-models`, `/subagent-cost`, `/pi-subagents-bridge`. Use `/subagents-guide` for workflow syntax, `/subagents-doctor` for setup, `/subagents-stop` to stop a runaway child; delegate through the `subagent` tool rather than slash commands for normal work. |
+| `pi-web-access` | `/websearch`, `/curator`, `/search`, `/google-account`. Use the `web_search`/`fetch_content`/`source_check` tools for research; `/curator` only when reviewing stored search results. |
+| `pi-hermes-memory` | `/memory-interview`, `/memory-pin`, `/memory-index-sessions`, `/memory-sync-markdown`, `/memory-consolidate`, `/memory-insights`, `/memory-preview-context`, `/memory-skills`, `/memory-switch-project`, `/learn-memory-tool`. Run `/memory-interview` once, use `/memory-pin` for hard standing instructions, `/memory-consolidate` when memory is full. |
+| `pi-intercom` | `/intercom`, `/alias <name>`, `/handover [target] [next task]`, `/intercom-id`, `/intercom-pool [name]`. Name peers (`/alias planner`) and use `/handover` for planner-worker transitions; `intercom` tool for direct messages. |
+| `@ff-labs/pi-fff` | `/fff-health`, `/fff-mode [tools-and-ui|tools-only|override]`, `/fff-rescan`. `override` replaces `grep`/`find` and takes effect after `/reload`; `/fff-health` confirms the index and DB. |
+| `pi-agent-browser-native` | `/browser-auth [url] [--profile <name>] [--headless]` open the shared browser once for sign-in. |
+| `pi-mcp-adapter` | `/mcp-auth <server>` authenticate an MCP server over OAuth; `/mcp` (Pi) manages servers. |
 
 ## Adding or removing extensions
 
@@ -241,8 +322,8 @@ the checkout, so no Hjem or test change is needed for an ordinary package swap.
 Local extension files and their config folders belong under
 `config/pi/extensions/`; the whole directory is linked and packaged, so a new
 `.ts` file or subdirectory needs no per-file mapping. Only a file that an
-extension requires directly in the agent root (such as `starline.json`) needs an
-explicit Hjem entry in the private dotfiles module. The standalone launcher
+extension requires directly in the agent root (such as `pi-fff.json`) needs an
+explicit allowlist entry and Hjem link in the private dotfiles module. The standalone launcher
 seeds every packaged default file without a hardcoded list.
 
 Try an additive package for one session with `pi -e npm:name@version`. For a

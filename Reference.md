@@ -114,14 +114,16 @@ sandbox; use them on trusted projects and approved briefs.
 | --- | --- |
 | `config/agents/GLOBAL.md` | shared rules; copied or linked as harness instructions |
 | `config/<harness>/` | adapter-specific instructions and settings |
-| `config/pi/extensions/` | local Pi extensions (model router, aven-context, notify, title, rtk, multi-skills, ssh-host) |
+| `config/pi/extensions/` | local Pi extensions (model router, UI, tasklist, goal-loop, review-loop, session-tools, away, next-prompt, analytics, heads-up, guard, aven-context, notify, title, rtk, multi-skills, ssh-host) |
 | `config/pi/agents/` | native subagent role definitions |
 | `config/pi/prompts/` | Pi prompt templates (`implement-fresh`) |
 | `skills/` | the skill library |
 | `docs/` | this guide, the reference, and the Pi loadout |
+| `.local/handoff/` | local handoff briefs; gitignored and never published |
 | `packages/` | pinned official Linux binaries and the standalone Pi launcher |
 | `bench/` | sanitized probe corpus, benchmark helpers, and pinned render shell |
 | `scripts/export-workflow.sh` | non-Nix archive of config and skills |
+| `scripts/migrate-standalone-settings.mjs` | migrates an existing standalone profile from the retired package loadout, preserving custom settings |
 | `scripts/model-bench.py` | runs the fixed model benchmark and writes dated reports |
 | `scripts/check-skills.py` | skill frontmatter, policy, and reference validation |
 | `scripts/build-skill-bundles.py` | one uploadable zip per skill |
@@ -135,8 +137,8 @@ same library; the standalone launcher supplies the packaged copy explicitly.
 ## Pi config and runtime
 
 `config/pi/` holds the tracked config: settings, packages, role definitions,
-local extensions, prompts, MCP adapter config, and the two extension configs
-(`hermes-memory-config.json`, `intercom/config.json`). `~/.pi/agent/`
+local extensions, prompts, MCP adapter config, and configs such as
+`hermes-memory-config.json`, `intercom/config.json`, and `pi-fff.json`. `~/.pi/agent/`
 holds ThinkPad links to those files plus untracked runtime data (`auth.json`,
 `mcp-auth.json`, sessions, caches). Direct edits through Pi are tracked diffs.
 
@@ -152,7 +154,7 @@ overrides.
 python3 scripts/check-skills.py
 ./scripts/check-public.sh
 just test
-node --test tests/model-router.test.mjs tests/aven-context.test.mjs
+node --test tests/model-router.test.mjs tests/aven-context.test.mjs tests/local-extensions.test.mjs
 nix flake check --no-build --all-systems --quiet
 git ls-files -z -- flake.nix 'config/*.nix' | xargs -0 nix fmt --quiet -- --check
 ```
