@@ -1,10 +1,10 @@
+<!-- Generated from docs/scenarios.md by scripts/sync-wiki.py; edit that file instead. -->
+
 # Scenarios
 
-Mirrored from [docs/scenarios.md](https://github.com/atalariq/agents.fn/blob/main/docs/scenarios.md). Edit that file first.
-
 Concrete use cases with the chain to run and a first prompt to type. For the
-one-line "when to use" of every skill, see [how-to.md](how-to.md); for skill
-groups and facts, [reference.md](reference.md).
+one-line "when to use" of every skill, see [how-to.md](https://github.com/atalariq/agents.fn/blob/main/docs/how-to.md); for skill
+groups and facts, [reference.md](https://github.com/atalariq/agents.fn/blob/main/docs/reference.md).
 
 ## How to start a skill
 
@@ -105,7 +105,7 @@ groups and facts, [reference.md](reference.md).
 
 - The skill missed your case: say which part of the answer was wrong, and the
   skill redoes that part.
-- You are unsure which skill fits: read [how-to.md](how-to.md) or describe your
+- You are unsure which skill fits: read [how-to.md](https://github.com/atalariq/agents.fn/blob/main/docs/how-to.md) or describe your
   task and let the model pick from the descriptions.
 - A helper answer does not settle the decision: return to the main skill and ask
   the owner; a helper's recommendation is not approval.
