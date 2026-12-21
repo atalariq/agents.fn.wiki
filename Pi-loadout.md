@@ -18,7 +18,7 @@ auth, project trust, and npm caches stay in the profile that owns them.
 | `pi-subagents@0.90.0` | Background delegation and worktree isolation for the native Pi roles. |
 | `pi-agent-browser-native@0.9.65` | Native browser tool with a shared isolated profile instead of the MCP server. |
 | `@opencode/console@0.1.18` | Console integration, inactive until a profile signs in to a workspace. |
-| `pi-hermes-memory@0.13.0` | Persistent memory, session search, and secret scanning over built-in `node:sqlite`. |
+| `pi-blackhole@0.6.0` | Deterministic compaction, observational memory, and recall for long sessions. |
 | `pi-intercom@0.19.0` | Session-to-session messaging and `/handover` over a local broker; supplies the `contact_supervisor` bridge. |
 | `@ff-labs/pi-fff@0.12.1` | SIMD fuzzy file and content search; `override` mode replaces `grep`/`find` and adds `multi_grep`; native binding verified on this host. |
 
@@ -185,18 +185,17 @@ until a profile deliberately signs in to a workspace.
   prefer that name for the tab title, Herdr Agents row and notifications, and
   their fallback strips injected `<skill …>` blocks from the first prompt line
   when no session name is set.
-- **`pi-hermes-memory`** — persistent memory (global and per-project), session
-  search, and secret scanning. `config/pi/hermes-memory-config.json` sets
-  `memoryPolicyStyle: "compact"` (less prompt), `lazyInitialization: true`
-  (defer sync/index work until first use), background review every 20 turns or
-  30 tool calls, and runs background review/consolidation on
-  `opencode-go/deepseek-v4.1-flash` at `low` thinking instead of the session
-  model. Commands: `/memory-interview`, `/memory-index-sessions`,
-  `/memory-sync-markdown`, `/memory-pin`. Memory tools: `memory_add`,
-  `memory_search`, `memory_replace`, `memory_remove`, `skill_manage`.
+- **`pi-blackhole`** — deterministic compaction with observational memory and
+  session recall. `config/pi/pi-blackhole/pi-blackhole-config.json` selects
+  `opencode-go/deepseek-v4.1-flash` at `low` thinking for background workers;
+  session-model fallback stays off. Use `/blackhole` to compact,
+  `/blackhole-memory` to inspect the pipeline, and `/blackhole-recall` or the
+  `recall` tool to search the current session. Worker calls incur model costs.
+  This replaces Hermes, not its cross-session memory and search capabilities;
+  existing Hermes data is left untouched.
 
 Root config files above need explicit Hjem links in the private dotfiles
-(`~/.pi/agent/hermes-memory-config.json`, `~/.pi/agent/intercom/config.json`,
+(`~/.pi/agent/pi-blackhole/pi-blackhole-config.json`, `~/.pi/agent/intercom/config.json`,
 `~/.pi/agent/pi-fff.json`). Local extension configs under
 `~/.pi/agent/extensions/` are linked as a directory.
 
@@ -238,7 +237,7 @@ Sweep decisions (rejected runners-up skipped on the maintainer's call):
 - UI: local `ui.ts` extension; external `pi-zentui`/`pi-declutter` removed.
 - Web and subagents keep `pi-web-access` and `pi-subagents`; `pi-web-search`
   rejected because it lacks fetch/source tools and needs provider-native model
-  search. `pi-blackhole` rejected as an experimental compaction/memory overlap.
+  search.
 - The model router is the local `model-router.ts` extension, not a package.
 - Awesome-list picks (`@plannotator/pi-extension`,
   `@juicesharp/rpiv-ask-user-question`, `pi-sandbox`, `pi-context-view`, …)
@@ -306,7 +305,7 @@ packages. Commands marked TUI need the interactive terminal.
 | `pi-lens` | `/lens-health`, `/lens-toggle`, `/lens-tools`, `/lens-map`, `/lens-tdi`, `/lens-perf`, `/lens-context-toggle`, `/lens-widget-toggle`, `/lens-allow-edit`. Start with `/lens-health` if diagnostics are missing; inspect `/lens-tools` before changing tool availability. |
 | `pi-subagents` | `/subagents`, `/run`, `/prompt-workflow`, `/subagents-guide`, `/subagents-doctor`, `/subagents-models`, `/subagents-profiles`, `/subagents-fleet`, `/subagents-watchdog`, `/subagents-steer <id> <message>`, `/subagents-stop <id>`, `/subagents-detach`, `/subagents-inspect-rpc`, `/subagents-generate-profiles`, `/subagents-load-profile`, `/subagents-check-profile`, `/subagents-refine`, `/subagents-refresh-provider-models`, `/subagent-cost`, `/pi-subagents-bridge`. Use `/subagents-guide` for workflow syntax, `/subagents-doctor` for setup, `/subagents-stop` to stop a runaway child; delegate through the `subagent` tool rather than slash commands for normal work. |
 | `pi-web-access` | `/websearch`, `/curator`, `/search`, `/google-account`. Use the `web_search`/`fetch_content`/`source_check` tools for research; `/curator` only when reviewing stored search results. |
-| `pi-hermes-memory` | `/memory-interview`, `/memory-pin`, `/memory-index-sessions`, `/memory-sync-markdown`, `/memory-consolidate`, `/memory-insights`, `/memory-preview-context`, `/memory-skills`, `/memory-switch-project`, `/learn-memory-tool`. Run `/memory-interview` once, use `/memory-pin` for hard standing instructions, `/memory-consolidate` when memory is full. |
+| `pi-blackhole` | `/blackhole` compacts, `/blackhole-memory` shows worker status, and `/blackhole-recall` searches earlier session history. |
 | `pi-intercom` | `/intercom`, `/alias <name>`, `/handover [target] [next task]`, `/intercom-id`, `/intercom-pool [name]`. Name peers (`/alias planner`) and use `/handover` for planner-worker transitions; `intercom` tool for direct messages. |
 | `@ff-labs/pi-fff` | `/fff-health`, `/fff-mode [tools-and-ui|tools-only|override]`, `/fff-rescan`. `override` replaces `grep`/`find` and takes effect after `/reload`; `/fff-health` confirms the index and DB. |
 | `pi-agent-browser-native` | `/browser-auth [url] [--profile <name>] [--headless]` open the shared browser once for sign-in. |

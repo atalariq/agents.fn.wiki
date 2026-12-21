@@ -81,7 +81,7 @@ groups and facts, [reference.md](https://github.com/atalariq/agents.fn/blob/main
 | You have | Chain | First prompt |
 |---|---|---|
 | A source to understand by questioning | `distill` → `card` → `card-approve` (manual) | "Ajarkan bab ini lewat pertanyaan lalu tulis ke note." |
-| A note whose Q/A pairs are filled | `card` → `card-approve` (manual) | "Buat kartu Anki dari note ini." |
+| A note whose Q/A or cloze pairs are filled | `card` → `card-approve` (manual) | "Buat kartu Anki dari note ini, lalu siapkan sinkronisasinya." |
 | An idea you want explained simply | `explain` | "Jelaskan konsep ini ke anak SMA pakai analogi." |
 
 ## Running agents and machines

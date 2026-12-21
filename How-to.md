@@ -12,7 +12,7 @@ in [scenarios.md](https://github.com/atalariq/agents.fn/blob/main/docs/scenarios
 In Pi, run `/skill:<name>` (or mention `$<name>` in prose). `ship`, `retro`,
 and `card-approve` are manual-only: the model never starts them. `ship` and
 `retro` wait for explicit user invocation; `card-approve` waits for the Anki
-collection owner.
+collection owner to approve the generated deck.
 
 ### Before committing to work
 
@@ -65,7 +65,7 @@ collection owner.
 | `retro` | Manual. Record a work item's outcome and one next-run improvement. |
 | `standup` | An evidence-based standup report is requested. |
 | `distill` | A source should be learned by questions and written into a note. |
-| `card`, `card-approve` | Manual flashcards from a note (`card-approve` imports to Anki). |
+| `card`, `card-approve` | `card` updates the vault's AnkiOps deck from a note; `card-approve` (manual) syncs the approved deck to Anki. |
 | `explain` | A document needs a decision-ready digest, or an idea, code, or error needs explaining at one reader's level. |
 | `prose-id` | New Indonesian prose across registers, with an optional evidence-based voice profile. |
 | `prose-edit` | Existing prose needs to sound human; also READMEs, PR text, and commit messages. |
@@ -81,7 +81,7 @@ collection owner.
 | Keep working until a condition is verified | `/goal [--cost N] [--time 8h] [--turns N] <condition>` (`/goal help`) | Local `goal-loop.ts`; pairs with tasklist; limits stop new work; Escape pauses; goal active forces router `implement`. |
 | Task list across compaction | `/tasks`, `alt+t`, `todo` tool | Local `tasklist.ts`; cleared after two untouched prompts; stays while a goal is set. |
 | Talk to another Pi session / hand over | `pi-intercom`: Alt+M, `/intercom`, `/alias`, `intercom` tool, `/handover` | Planner-worker flow: `send` tasks, `ask` clarifications, `reply`; config in `config/pi/intercom/config.json`. |
-| Persistent memory across sessions | `pi-hermes-memory`: `memory_*` tools, `/memory-interview`, `/memory-pin` | Background review every 20 turns/30 tool calls on cheap model; config in `config/pi/hermes-memory-config.json`. |
+| Long-session compaction | `pi-blackhole`: `/blackhole`, `/blackhole-memory`, `/blackhole-recall` | Deterministic compaction and observational memory; workers use a cheap model. This does not replace cross-session memory search. See the [offline evaluation](https://github.com/atalariq/agents.fn/blob/main/docs/pi-loop-evaluation.md). |
 | Aven workspace state at session start | `aven-context` local extension | Injects the live `aven prime` tail (`## Local Conventions` onward) when open issues exist; skips child sessions, 5s timeout. |
 | Multi-session names and transcripts | local `session-tools.ts`: `set_session_name`, `read_session`, `read_parent_session` | 7 tools; worth it only for multi-session/retro work. |
 | Delegate work to native roles | `pi-subagents` (`subagent` tool, `/council`, …) | Roles: scout/researcher/implementer/reviewer/tester; limits in `config/pi/extensions/subagent/config.json`. |
