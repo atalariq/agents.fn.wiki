@@ -175,13 +175,13 @@ accessibility, error, success and empty-state rules from
 [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill)
 by Christopher Greer, MIT.
 
-`skills/writing/prose-id` juga memakai aturan umum dari
-[humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) oleh
-Pribadi Mumpuni Adhi, [humanizer-id](https://github.com/apissaj/humanizer-id) oleh
-Hafizh Muzani, dan [naskah-id](https://github.com/nothinx/naskah-id) oleh nothinx,
-semuanya MIT: batas mode dan kontrak integritas, panduan prosa sehari-hari, serta
-kerangka `voice-template-id.md` dan `voice-discovery.md` ditulis ulang di sini;
-lihat [THIRD_PARTY_NOTICES.md](https://github.com/atalariq/agents.fn/blob/main/THIRD_PARTY_NOTICES.md).
+`skills/writing/prose-id` also draws general rules from
+[humanizer-indonesia](https://github.com/adhiprib/humanizer-indonesia) by
+Pribadi Mumpuni Adhi, [humanizer-id](https://github.com/apissaj/humanizer-id) by
+Hafizh Muzani, and [naskah-id](https://github.com/nothinx/naskah-id) by nothinx,
+all MIT: mode boundaries and integrity contracts, everyday prose guidance, and
+the `voice-template-id.md` and `voice-discovery.md` frameworks were rewritten
+here; see [THIRD_PARTY_NOTICES.md](https://github.com/atalariq/agents.fn/blob/main/THIRD_PARTY_NOTICES.md).
 
 `skills/product/product-discovery` is original here. Its interview, validation,
 synthesis and prioritization rules synthesise ideas from
