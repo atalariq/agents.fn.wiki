@@ -154,7 +154,11 @@ overrides.
 python3 scripts/check-skills.py
 ./scripts/check-public.sh
 just test
-node --test tests/model-router.test.mjs tests/aven-context.test.mjs tests/local-extensions.test.mjs
+node --test tests/model-router.test.mjs tests/loop-routing.test.mjs tests/aven-context.test.mjs tests/local-extensions.test.mjs tests/pi-multi-skills.test.mjs
 nix flake check --no-build --all-systems --quiet
 git ls-files -z -- flake.nix 'config/*.nix' | xargs -0 nix fmt --quiet -- --check
 ```
+
+The no-build flake check evaluates the profile tests but does not run them.
+CI also builds `checks.x86_64-linux.pi-profiles`; run `nix flake check`
+without `--no-build` to execute the checks for the current system.
