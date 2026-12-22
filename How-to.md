@@ -64,6 +64,7 @@ collection owner to approve the generated deck.
 | `handoff-read` | Resuming from a handoff file or task note; reconcile before acting. |
 | `retro` | Manual. Record a work item's outcome and one next-run improvement. |
 | `standup` | An evidence-based standup report is requested. |
+| `read-pdf` | A local PDF needs evidence extraction, including scans, tables, or formulas. |
 | `distill` | A source should be learned by questions and written into a note. |
 | `card`, `card-approve` | `card` updates the vault's AnkiOps deck from a note; `card-approve` (manual) syncs the approved deck to Anki. |
 | `explain` | A document needs a decision-ready digest, or an idea, code, or error needs explaining at one reader's level. |
@@ -80,7 +81,7 @@ collection owner to approve the generated deck.
 | Default session model | `router/auto` | Virtual default; selecting a physical model switches away from the router. |
 | Keep working until a condition is verified | `/goal [--cost N] [--time 8h] [--turns N] <condition>` (`/goal help`) | Local `goal-loop.ts`; pairs with tasklist; limits stop new work; Escape pauses; goal active forces router `implement`. |
 | Task list across compaction | `/tasks`, `alt+t`, `todo` tool | Local `tasklist.ts`; cleared after two untouched prompts; stays while a goal is set. |
-| Talk to another Pi session / hand over | `pi-intercom`: Alt+M, `/intercom`, `/alias`, `intercom` tool, `/handover` | Planner-worker flow: `send` tasks, `ask` clarifications, `reply`; config in `config/pi/intercom/config.json`. |
+| Talk to another session across harnesses (`pi`, `agy`, `claude`, `opencode`, `codex`) | Local `xmsg.ts` (`list`, `send`, `reply`, `replies`, `release_awaited`) + `xmsg serve` | Cross-harness local Unix-socket bus (`sini/xmsg`); incoming `[xmsg]` envelopes wake Pi and route to `implement`. Portable handoffs stay in `.local/handoff/<slug>.md`. |
 | Long-session compaction | `pi-blackhole`: `/blackhole`, `/blackhole-memory`, `/blackhole-recall` | Deterministic compaction and observational memory; workers use a cheap model. This does not replace cross-session memory search. See the [offline evaluation](https://github.com/atalariq/agents.fn/blob/main/docs/pi-loop-evaluation.md). |
 | Aven workspace state at session start | `aven-context` local extension | Injects the live `aven prime` tail (`## Local Conventions` onward) when open issues exist; skips child sessions, 5s timeout. |
 | Multi-session names and transcripts | local `session-tools.ts`: `set_session_name`, `read_session`, `read_parent_session` | 7 tools; worth it only for multi-session/retro work. |

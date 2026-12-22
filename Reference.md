@@ -23,7 +23,7 @@ out.
 | `engineering` | `implement`, `tdd`, `diagnose`, `deslop`, `verify`, `review-diff`, `make-pr-easy-to-review` |
 | `product` | `product-brief`, `product-discovery` |
 | `research` | `research`, `source-audit`, `adopt-skill`, `benchmark-models` |
-| `study` | `distill`, `card`, `card-approve` |
+| `study` | `read-pdf`, `distill`, `card`, `card-approve` |
 | `workflow` | `propose`, `decide`, `grilling`, `triage`, `pre-mortem`, `architect`, `writing-plans`, `review-plan`, `to-spec`, `orchestrate`, `herdr-core`, `ship`, `handoff-read`, `handoff-write`, `retro`, `standup` |
 | `writing` | `prose-edit`, `prose-id`, `explain`, `to-wa`, `writing-skills` |
 
@@ -138,7 +138,7 @@ same library; the standalone launcher supplies the packaged copy explicitly.
 
 `config/pi/` holds the tracked config: settings, packages, role definitions,
 local extensions, prompts, MCP adapter config, and configs such as
-`pi-blackhole/pi-blackhole-config.json`, `intercom/config.json`, and `pi-fff.json`. `~/.pi/agent/`
+`pi-blackhole/pi-blackhole-config.json` and `pi-fff.json`. `~/.pi/agent/`
 holds ThinkPad links to those files plus untracked runtime data (`auth.json`,
 `mcp-auth.json`, sessions, caches). Direct edits through Pi are tracked diffs.
 
