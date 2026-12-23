@@ -88,7 +88,6 @@ groups and facts, [reference.md](https://github.com/atalariq/agents.fn/blob/main
 
 | You have | Chain | First prompt |
 |---|---|---|
-| Long-running commands, other agents, remote machines, Herdr window | `herdr-core` | "Run this build in a herdr-core terminal and report when it finishes." |
 
 ## Prompt patterns that work
 
